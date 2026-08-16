@@ -1,0 +1,173 @@
+openapi: 3.1.0
+info:
+  title: ColdBank Platform API
+  version: 1.0.0
+  description: Public HTTP contracts for the ColdBank backend services.
+tags:
+  - name: Shipments
+  - name: Telemetry
+  - name: Monitoring
+  - name: Incidents
+  - name: History
+  - name: Simulations
+paths:
+  /api/v1/shipments:
+    post:
+      tags: [Shipments]
+      operationId: createShipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateShipmentRequest' }
+      responses:
+        '201': { description: Shipment created }
+        '400': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+    get:
+      tags: [Shipments]
+      operationId: listShipments
+      responses:
+        '200': { description: Paged shipments }
+  /api/v1/shipments/{shipmentId}:
+    parameters: [{ $ref: '#/components/parameters/ShipmentId' }]
+    get:
+      tags: [Shipments]
+      operationId: getShipment
+      responses:
+        '200': { description: Shipment details }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/v1/shipments/{shipmentId}/{transition}:
+    parameters:
+      - { $ref: '#/components/parameters/ShipmentId' }
+      - name: transition
+        in: path
+        required: true
+        schema: { type: string, enum: [start, deliver, cancel, quarantine] }
+    post:
+      tags: [Shipments]
+      operationId: transitionShipment
+      responses:
+        '200': { description: Shipment transitioned }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/telemetry/readings:
+    post:
+      tags: [Telemetry]
+      operationId: acceptTelemetry
+      parameters:
+        - name: X-Correlation-Id
+          in: header
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TelemetryReading' }
+      responses:
+        '202': { description: Kafka acknowledged the reading }
+        '400': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /api/v1/monitoring/shipments/{shipmentId}/latest:
+    parameters: [{ $ref: '#/components/parameters/ShipmentId' }]
+    get:
+      tags: [Monitoring]
+      operationId: latestTelemetry
+      responses:
+        '200': { description: Latest live telemetry }
+        '404': { description: No live telemetry exists }
+  /api/v1/incidents:
+    get:
+      tags: [Incidents]
+      operationId: listIncidents
+      parameters:
+        - { name: shipmentId, in: query, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: severity, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [OPEN, ACKNOWLEDGED, RESOLVED] } }
+      responses:
+        '200': { description: Paged incidents }
+  /api/v1/incidents/{incidentId}/{action}:
+    parameters:
+      - name: incidentId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: action
+        in: path
+        required: true
+        schema: { type: string, enum: [acknowledge, resolve] }
+    post:
+      tags: [Incidents]
+      operationId: transitionIncident
+      responses:
+        '200': { description: Incident transitioned }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/v1/telemetry-history/shipments/{shipmentId}/readings:
+    parameters: [{ $ref: '#/components/parameters/ShipmentId' }]
+    get:
+      tags: [History]
+      operationId: listHistoricalReadings
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 500 } }
+      responses:
+        '200': { description: Readings ordered by recordedAt }
+  /api/v1/telemetry-history/shipments/{shipmentId}/summary:
+    parameters: [{ $ref: '#/components/parameters/ShipmentId' }]
+    get:
+      tags: [History]
+      operationId: summarizeHistoricalReadings
+      responses:
+        '200': { description: Temperature and humidity aggregates }
+  /api/v1/simulations:
+    post:
+      tags: [Simulations]
+      operationId: startSimulation
+      responses:
+        '200': { description: Simulation started }
+components:
+  parameters:
+    ShipmentId:
+      name: shipmentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Problem:
+      description: RFC 9457 Problem Detail
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetail' }
+  schemas:
+    ProblemDetail:
+      type: object
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+    CreateShipmentRequest:
+      type: object
+      required: [trackingCode, productType, originName, destinationName, monitoringPolicy]
+      properties:
+        trackingCode: { type: string }
+        productType: { type: string }
+        originName: { type: string }
+        destinationName: { type: string }
+        monitoringPolicy: { type: object }
+    TelemetryReading:
+      type: object
+      required: [readingId, shipmentId, deviceId, temperature, humidity, latitude, longitude, batteryLevel, doorOpen, recordedAt]
+      properties:
+        readingId: { type: string, format: uuid }
+        shipmentId: { type: string, format: uuid }
+        deviceId: { type: string }
+        temperature: { type: number, minimum: -80, maximum: 80 }
+        humidity: { type: number, minimum: 0, maximum: 100 }
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+        batteryLevel: { type: number, minimum: 0, maximum: 100 }
+        doorOpen: { type: boolean }
+        recordedAt: { type: string, format: date-time }

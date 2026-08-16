@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coldbank.local/contracts/events/telemetry-reading-v1.schema.json",
+  "title": "Telemetry Reading Event v1",
+  "allOf": [
+    { "$ref": "event-envelope-v1.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": { "const": "TELEMETRY_RECEIVED" },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "readingId", "shipmentId", "deviceId", "temperature", "humidity",
+            "latitude", "longitude", "batteryLevel", "doorOpen", "recordedAt", "receivedAt"
+          ],
+          "properties": {
+            "readingId": { "type": "string", "format": "uuid" },
+            "shipmentId": { "type": "string", "format": "uuid" },
+            "deviceId": { "type": "string" },
+            "temperature": { "type": "number", "minimum": -80, "maximum": 80 },
+            "humidity": { "type": "number", "minimum": 0, "maximum": 100 },
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+            "batteryLevel": { "type": "number", "minimum": 0, "maximum": 100 },
+            "doorOpen": { "type": "boolean" },
+            "recordedAt": { "type": "string", "format": "date-time" },
+            "receivedAt": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    }
+  ]
+}
