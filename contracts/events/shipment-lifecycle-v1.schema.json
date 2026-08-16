@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coldbank.local/contracts/events/shipment-lifecycle-v1.schema.json",
+  "title": "Shipment Lifecycle Event v1",
+  "allOf": [
+    { "$ref": "event-envelope-v1.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "enum": [
+            "SHIPMENT_CREATED",
+            "SHIPMENT_DEVICE_ASSIGNED",
+            "SHIPMENT_MONITORING_POLICY_UPDATED",
+            "SHIPMENT_STARTED",
+            "SHIPMENT_DELIVERED",
+            "SHIPMENT_CANCELLED",
+            "SHIPMENT_QUARANTINED"
+          ]
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shipmentId",
+            "trackingCode",
+            "productType",
+            "status",
+            "minTemperature",
+            "maxTemperature",
+            "minHumidity",
+            "maxHumidity",
+            "allowedViolationSeconds",
+            "expectedTelemetryIntervalSeconds",
+            "lowBatteryThreshold",
+            "maxRouteDeviationMeters",
+            "routePoints"
+          ],
+          "properties": {
+            "shipmentId": { "type": "string", "format": "uuid" },
+            "trackingCode": { "type": "string" },
+            "productType": { "type": "string" },
+            "deviceId": { "type": ["string", "null"] },
+            "status": { "enum": ["CREATED", "READY", "IN_TRANSIT", "DELIVERED", "CANCELLED", "QUARANTINED"] },
+            "minTemperature": { "type": "number" },
+            "maxTemperature": { "type": "number" },
+            "minHumidity": { "type": "number" },
+            "maxHumidity": { "type": "number" },
+            "allowedViolationSeconds": { "type": "integer", "minimum": 1 },
+            "expectedTelemetryIntervalSeconds": { "type": "integer", "minimum": 1 },
+            "lowBatteryThreshold": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "maxRouteDeviationMeters": { "type": "integer", "minimum": 1 },
+            "routePoints": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["latitude", "longitude"],
+                "properties": {
+                  "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+                  "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+

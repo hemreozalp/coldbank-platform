@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coldbank.local/contracts/events/incident-lifecycle-v1.schema.json",
+  "title": "Incident Lifecycle Event v1",
+  "type": "object",
+  "required": ["eventId", "eventType", "eventVersion", "occurredAt", "producer", "correlationId", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "enum": ["IncidentOpened", "IncidentRecovered", "IncidentAcknowledged", "IncidentResolved"] },
+    "eventVersion": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "producer": { "const": "incident-service" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "payload": {
+      "type": "object",
+      "required": ["incidentId", "violationId", "shipmentId", "type", "severity", "status", "detectedAt"],
+      "properties": {
+        "incidentId": { "type": "string", "format": "uuid" },
+        "violationId": { "type": "string", "format": "uuid" },
+        "shipmentId": { "type": "string", "format": "uuid" },
+        "type": { "enum": ["TEMPERATURE", "HUMIDITY", "SENSOR_OFFLINE", "LOW_BATTERY", "UNAUTHORIZED_DOOR_OPEN", "ROUTE_DEVIATION"] },
+        "severity": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "status": { "enum": ["OPEN", "ACKNOWLEDGED", "RESOLVED"] },
+        "detectedAt": { "type": "string", "format": "date-time" },
+        "recoveredAt": { "type": ["string", "null"], "format": "date-time" },
+        "acknowledgedAt": { "type": ["string", "null"], "format": "date-time" },
+        "resolvedAt": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

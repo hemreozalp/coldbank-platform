@@ -1,0 +1,12 @@
+package com.coldchain.shipment.event;
+
+public enum ShipmentEventType {
+    SHIPMENT_CREATED,
+    SHIPMENT_DEVICE_ASSIGNED,
+    SHIPMENT_MONITORING_POLICY_UPDATED,
+    SHIPMENT_STARTED,
+    SHIPMENT_DELIVERED,
+    SHIPMENT_CANCELLED,
+    SHIPMENT_QUARANTINED
+}
+

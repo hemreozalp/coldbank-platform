@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://coldbank.local/contracts/events/monitoring-violation-v1.schema.json",
+  "title": "Monitoring Violation Event v1",
+  "type": "object",
+  "required": ["eventId", "eventType", "eventVersion", "occurredAt", "producer", "correlationId", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "enum": ["ViolationDetected", "ViolationRecovered"] },
+    "eventVersion": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "producer": { "const": "monitoring-service" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "payload": {
+      "type": "object",
+      "required": ["violationId", "shipmentId", "deviceId", "type", "severity", "startedAt"],
+      "properties": {
+        "violationId": { "type": "string", "format": "uuid" },
+        "shipmentId": { "type": "string", "format": "uuid" },
+        "deviceId": { "type": "string" },
+        "type": { "enum": ["TEMPERATURE", "HUMIDITY", "SENSOR_OFFLINE", "LOW_BATTERY", "UNAUTHORIZED_DOOR_OPEN", "ROUTE_DEVIATION"] },
+        "severity": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "observedValue": { "type": ["number", "null"] },
+        "minimumAllowed": { "type": ["number", "null"] },
+        "maximumAllowed": { "type": ["number", "null"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "detectedAt": { "type": ["string", "null"], "format": "date-time" },
+        "recoveredAt": { "type": ["string", "null"], "format": "date-time" },
+        "readingId": { "type": ["string", "null"], "format": "uuid" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

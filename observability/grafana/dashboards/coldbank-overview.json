@@ -1,0 +1,29 @@
+{
+  "title": "ColdBank Platform Overview",
+  "uid": "coldbank-overview",
+  "schemaVersion": 41,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Service Health", "gridPos": {"x":0,"y":0,"w":8,"h":6},
+      "targets": [{"expr":"up{job=\"coldbank-services\"}","legendFormat":"{{instance}}"}]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Telemetry Accepted / sec", "gridPos": {"x":8,"y":0,"w":8,"h":6},
+      "targets": [{"expr":"rate(coldbank_telemetry_accepted_total[1m])","legendFormat":"accepted"}]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Violations", "gridPos": {"x":16,"y":0,"w":8,"h":6},
+      "targets": [{"expr":"increase(coldbank_monitoring_violations_total[5m])","legendFormat":"detected"}]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Kafka Consumer Processing", "gridPos": {"x":0,"y":6,"w":12,"h":7},
+      "targets": [{"expr":"rate(kafka_consumer_fetch_manager_records_consumed_total[1m])","legendFormat":"{{application}}"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "HTTP Latency p95", "gridPos": {"x":12,"y":6,"w":12,"h":7},
+      "targets": [{"expr":"histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le, application))","legendFormat":"{{application}}"}]
+    }
+  ]
+}
